@@ -31,10 +31,10 @@
     "@clerk/backend": "^3.16.6",
     "drizzle-orm": "0.45.2",
     "lucide-react": "^0.468.0",
-    "next": "16.3.4",
+    "next": "16.5.0",
     "pdf-lib": "1.17.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.72.1",
@@ -46,17 +46,17 @@
     "@vitejs/plugin-rsc": "0.5.34",
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
-    "eslint-config-next": "16.3.4",
-    "react-server-dom-webpack": "19.2.8",
+    "eslint-config-next": "16.5.0",
+    "react-server-dom-webpack": "19.3.1",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
     "vinext": "1.0.0-beta.9",
-    "vite": "8.2.2",
+    "vite": "8.4.1",
     "wrangler": "4.171.0"
   },
   "overrides": {
     "nanoid": "3.3.18",
-    "sharp": "0.35.4"
+    "sharp": "0.35.5"
   },
   "type": "module",
   "displayName": "FaultCite"
