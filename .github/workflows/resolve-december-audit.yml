@@ -1,0 +1,53 @@
+name: Resolve December dependency updates
+on:
+  push:
+    branches: [security/december-release-audit]
+    paths: [.github/workflows/resolve-december-audit.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund brace-expansion cross-spawn source-map-js zod
+      - name: Return generated dependency records
+        run: |
+          git show HEAD:package-lock.json > "$RUNNER_TEMP/old-lock.json"
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const previous = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/old-lock.json')).packages;
+          const bytes = fs.readFileSync('package-lock.json');
+          const updated = JSON.parse(bytes).packages;
+          console.log('LOCKSHA ' + crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'));
+          for (const key of new Set([...Object.keys(previous), ...Object.keys(updated)])) {
+            if (JSON.stringify(previous[key]) !== JSON.stringify(updated[key])) {
+              console.log('LOCKENTRY ' + JSON.stringify([key, updated[key] ?? null]));
+            }
+          }
+          NODE
+      - name: Dependency audit
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node --input-type=commonjs <<'NODE'
+          const report = require(process.env.RUNNER_TEMP + '/audit.json');
+          console.log(report.metadata.vulnerabilities);
+          for (const [name, record] of Object.entries(report.vulnerabilities)) {
+            if (['high', 'critical'].includes(record.severity)) {
+              console.log(name, record.severity, record.range, record.nodes, record.fixAvailable);
+            }
+          }
+          NODE
+      - run: npm run cf:check
+      - run: npm run install:ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
