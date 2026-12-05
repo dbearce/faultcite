@@ -1,0 +1,35 @@
+name: Resolve PR 6 lockfile
+on:
+  push:
+    branches: [security/ws-cve-2026-140009]
+    paths: [.github/workflows/resolve-pr6-lock.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.0
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Return generated dependency records
+        run: |
+          git show HEAD:package-lock.json > "$RUNNER_TEMP/old-lock.json"
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          const crypto = require('node:crypto');
+          const previous = JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP + '/old-lock.json')).packages;
+          const bytes = fs.readFileSync('package-lock.json');
+          const updated = JSON.parse(bytes).packages;
+          console.log('LOCKSHA ' + crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'));
+          for (const key of new Set([...Object.keys(previous), ...Object.keys(updated)])) {
+            if (JSON.stringify(previous[key]) !== JSON.stringify(updated[key])) {
+              console.log('LOCKENTRY ' + JSON.stringify([key, updated[key] ?? null]));
+            }
+          }
+          NODE
