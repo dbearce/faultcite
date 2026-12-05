@@ -5,7 +5,31 @@ import { getRequestEnv } from "../../lib/request-env";
 import { ClerkSignIn } from "./clerk-sign-in";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sign In" };
+const previewTitle = "Sign in to FaultCite";
+const previewDescription = "Invited technicians and managers can sign in to their company’s CNC maintenance workspace.";
+const previewImage = {
+  url: "https://app.faultcite.com/faultcite-preview.png",
+  alt: "FaultCite FC logo",
+};
+
+export const metadata: Metadata = {
+  title: "Sign In",
+  description: previewDescription,
+  openGraph: {
+    type: "website",
+    siteName: "FaultCite",
+    url: "https://app.faultcite.com/sign-in",
+    title: previewTitle,
+    description: previewDescription,
+    images: [{ ...previewImage, width: 400, height: 400, type: "image/png" }],
+  },
+  twitter: {
+    card: "summary",
+    title: previewTitle,
+    description: previewDescription,
+    images: [previewImage],
+  },
+};
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ return_to?: string }> }) {
   const { return_to = "/" } = await searchParams;

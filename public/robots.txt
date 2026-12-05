@@ -1,2 +1,13 @@
 User-agent: *
 Disallow: /
+
+# Link previews may read only the public company sign-in page and brand image.
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot-LinkExpanding
+Disallow: /
+Allow: /$
+Allow: /sign-in$
+Allow: /sign-in?return_to=%2F$
+Allow: /faultcite-preview.png$
